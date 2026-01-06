@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Water Quality Monitoring Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+    <div class="dashboard-container">
+        <!-- Header -->
+        <header class="dashboard-header">
+            <div class="header-left">
+                <h1>Water Quality Monitoring & Problem Management Dashboard</h1>
+                <div class="breadcrumb">
+                    <i class="ri-map-pin-line"></i>
+                    <span>Source 1 · Cianjur</span>
+                    <span class="muted">Last updated 5 minutes ago</span>
+                </div>
+            </div>
+            <div class="header-right">
+                <button class="action-btn" id="downloadBtn">
+                    <i class="ri-download-cloud-2-line"></i>
+                    <span>Download Report</span>
+                </button>
+                <button class="time-filter" id="refreshBtn">
+                    <i class="ri-refresh-line"></i>
+                    <span id="lastUpdated">Updated just now</span>
+                    <!-- <i class="ri-close-circle-fill"></i> Removed close icon for refresh logic -->
+                </button>
+            </div>
+        </header>
+
+        <!-- Stats Row -->
+        <div class="stats-row">
+            <!-- pH Card -->
+            <div class="stat-card">
+                <div class="stat-header">
+                    <div class="stat-icon blue"><i class="ri-drop-fill"></i></div>
+                    <span class="stat-title">pH</span>
+                </div>
+                <div class="stat-body">
+                    <span class="stat-value" id="phValue">7.1</span>
+                    <span class="stat-badge success" id="phBadge">✔ Normal</span>
+                </div>
+            </div>
+
+            <!-- TDS Card -->
+            <div class="stat-card">
+                <div class="stat-header">
+                    <div class="stat-icon transparent">TDS <small>ppm</small></div>
+                </div>
+                <div class="stat-body">
+                    <span class="stat-value"><span id="tdsValue">210</span> <small class="unit">ppm</small></span>
+                    <span class="stat-badge warning" id="tdsBadge">⚠ Warning</span>
+                </div>
+            </div>
+
+            <!-- Temperature Card -->
+            <div class="stat-card">
+                <div class="stat-header">
+                    <div class="stat-icon green"><i class="ri-temp-hot-line"></i></div>
+                    <span class="stat-title">Temperature</span>
+                </div>
+                <div class="stat-body">
+                    <span class="stat-value"><span id="tempValue">25</span><small class="unit">°C</small></span>
+                    <span class="stat-badge success" id="tempBadge">✔ Normal</span>
+                </div>
+            </div>
+
+            <!-- Suhu (Duplicate/Issue in design?) Card - Treating as specialized or second sensor for demo -->
+            <div class="stat-card">
+                <div class="stat-header">
+                    <div class="stat-icon blue-outline"><i class="ri-temp-cold-line"></i></div>
+                    <span class="stat-title">Suhu</span>
+                </div>
+                <div class="stat-body">
+                    <span class="stat-value"><span id="suhuValue">4.5</span><small class="unit">NTU</small></span>
+                    <span class="stat-badge danger" id="suhuBadge">▼ Risk</span>
+                </div>
+            </div>
+
+            <!-- Turbidity Card -->
+            <div class="stat-card">
+                <div class="stat-header">
+                    <div class="stat-icon teal"><i class="ri-blur-off-line"></i></div>
+                    <span class="stat-title">Turbidity</span>
+                </div>
+                <div class="stat-body">
+                    <span class="stat-value">4.5<small class="unit">NTU</small></span>
+                    <span class="stat-badge danger">▼ Risk</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-grid">
+            <!-- Column 1 -->
+            <div class="grid-column">
+                <!-- Compliance Card -->
+                <div class="card compliance-card">
+                    <div class="card-header">
+                        <h3>Water Quality Compliance</h3>
+                        <i class="ri-more-2-fill"></i>
+                    </div>
+                    <div class="card-body">
+                        <div class="compliance-metrics">
+                            <div class="gauge-container">
+                                <canvas id="complianceChart" style="max-height: 100px;"></canvas>
+                                <div class="gauge-overlay">
+                                    <span class="gauge-value">85%</span>
+                                </div>
+                            </div>
+                            <div class="spi-metric">
+                                <span class="spi-label">SPI <span class="warning-icon">⚠</span> 77</span>
+                                <span class="spi-status">Attention</span>
+                            </div>
+                        </div>
+                        <p class="caption">Calculated from aggregated KPI sensors, MTTR, and recurring issues.</p>
+                    </div>
+                </div>
+
+                <!-- Top Recurring Issues -->
+                <div class="card recurring-card">
+                    <div class="card-header">
+                        <h3>Top Recurring Issues</h3>
+                        <i class="ri-more-2-fill"></i>
+                    </div>
+                    <ul class="issue-list">
+                        <li>
+                            <span class="dot red"></span>
+                            <span class="issue-name">Sensor not calibrated</span>
+                            <span class="issue-count red-text">5 times</span>
+                        </li>
+                        <li>
+                            <span class="dot orange"></span>
+                            <span class="issue-name">TDS fluctuation</span>
+                            <span class="issue-count orange-text">3 times</span>
+                        </li>
+                        <li>
+                            <span class="dot yellow"></span>
+                            <span class="issue-name">IoT connection delay</span>
+                            <span class="issue-count yellow-text">2 times</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Column 2 -->
+            <div class="grid-column middle-column">
+                <!-- Trend Chart -->
+                <div class="card trend-card">
+                    <div class="card-header">
+                        <h3>Trend Chart</h3>
+                        <select class="time-select" id="trendTimeSelect">
+                            <option value="7">7 days</option>
+                            <option value="30">30 days</option>
+                        </select>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="trendChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Incident Detail Action -->
+                <div class="card incident-detail-card">
+                    <div class="card-header">
+                        <h3>Incident Summary & Actions</h3>
+                        <i class="ri-menu-line"></i>
+                    </div>
+                    <div class="detail-box">
+                        <div class="detail-header">
+                            <h4>Issue: TDS fluctuation</h4>
+                            <div class="detail-actions">
+                                <button class="icon-btn" onclick="showToast('Searching knowledge base...')"><i
+                                        class="ri-file-search-line"></i></button>
+                                <button class="icon-btn" onclick="showToast('Link copied to clipboard')"><i
+                                        class="ri-share-forward-line"></i></button>
+                            </div>
+                        </div>
+                        <div class="solution-box">
+                            <h5>Documented Solution:</h5>
+                            <ul>
+                                <li>Calibration of TDS sensors</li>
+                                <li>Check filtration system</li>
+                                <li>Revalidate data from the past 24 hours</li>
+                            </ul>
+                            <div class="history-note">
+                                <i class="ri-history-line"></i> This issue has occurred 3 times before
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Column 3 -->
+            <div class="grid-column">
+                <!-- Incident Summary Stats -->
+                <div class="card summary-card">
+                    <div class="card-header">
+                        <h3>Incident Summary & Actions</h3>
+                        <i class="ri-more-2-fill"></i>
+                    </div>
+                    <div class="summary-stats">
+                        <div class="stat-item big">
+                            <strong>2</strong> Open Incidents
+                        </div>
+                        <div class="stat-item">
+                            <strong>Avg. MTTR:</strong> 16 hours
+                        </div>
+                        <div class="stat-item">
+                            <strong>Avg. MTTD:</strong> 10 minutes
+                        </div>
+                    </div>
+
+                    <div class="action-status-list">
+                        <h4>Action Status</h4>
+                        <div class="status-row">
+                            <i class="ri-search-line blue-icon"></i>
+                            <span>Investigation: On-going</span>
+                        </div>
+                        <div class="status-row">
+                            <i class="ri-checkbox-circle-line blue-icon"></i>
+                            <span>QA Review: Pending</span>
+                        </div>
+                        <div class="status-row">
+                            <i class="ri-close-circle-line blue-icon"></i>
+                            <span>Mitigation: Scheduled</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Knowledge Recommendation -->
+                <div class="card knowledge-card">
+                    <div class="card-header">
+                        <h3>Knowledge Recommendation</h3>
+                    </div>
+                    <div class="knowledge-body">
+                        <h4>Issue: TDS fluctuation</h4>
+                        <ul>
+                            <li>Documented Solution:</li>
+                        </ul>
+                        <div class="history-note green-note">
+                            <i class="ri-reply-line"></i> This issue has occurred 3 times before
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+
+</html>
